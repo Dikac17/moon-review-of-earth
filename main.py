@@ -14,8 +14,15 @@ OUTPUT_PATH = os.path.join(OUTPUT_DIR, "entry.txt")
 
 
 def validate(line):
-    if "\n" in line or "\r" in line:
-        raise ValueError("entry must be a single line")
+    if not line or not line.strip():
+        raise ValueError("entry must not be empty")
+    if line != line.strip():
+        raise ValueError("entry must not have leading or trailing whitespace")
+    if any(ord(char) < 32 or ord(char) == 127 for char in line):
+        raise ValueError("entry must be a single line without control characters")
+    lowered = line.lower()
+    if "http://" in lowered or "https://" in lowered or "www." in lowered:
+        raise ValueError("entry must not contain a link")
     if not 1 <= len(line) <= 140:
         raise ValueError("entry must be 1-140 characters")
     line.encode("utf-8")  # raises if not encodable as UTF-8
